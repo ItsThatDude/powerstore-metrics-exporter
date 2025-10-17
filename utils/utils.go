@@ -17,14 +17,15 @@
 package utils
 
 import (
+	"io/ioutil"
+	stdlog "log"
+
 	"github.com/gin-gonic/gin"
 	"github.com/go-kit/log"
 	"github.com/go-kit/log/level"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"gopkg.in/yaml.v3"
-	"io/ioutil"
-	stdlog "log"
 )
 
 var (
@@ -36,12 +37,13 @@ func InitReqCounter(MaxReq int) {
 }
 
 type Storage struct {
-	Ip       string `yaml:"ip"`
-	User     string `yaml:"user"`
-	Password string `yaml:"password"`
-	Version  string `yaml:"apiVersion"`
-	Limit    int    `yaml:"apiLimit"`
-	Bulk     bool   `yaml:"bulkCollector"`
+	Ip           string `yaml:"ip"`
+	User         string `yaml:"user"`
+	Password     string `yaml:"password"`
+	PasswordFile string `yaml:"passwordFile"`
+	Version      string `yaml:"apiVersion"`
+	Limit        int    `yaml:"apiLimit"`
+	Bulk         bool   `yaml:"bulkCollector"`
 }
 
 type Exporter struct {

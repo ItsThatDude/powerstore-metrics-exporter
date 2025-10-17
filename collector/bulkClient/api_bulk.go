@@ -23,10 +23,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/go-kit/log"
-	"github.com/go-kit/log/level"
-	"github.com/gocarina/gocsv"
-	"github.com/tidwall/gjson"
 	"io"
 	"net"
 	"net/http"
@@ -34,6 +30,11 @@ import (
 	"path/filepath"
 	"powerstore-metrics-exporter/utils"
 	"time"
+
+	"github.com/go-kit/log"
+	"github.com/go-kit/log/level"
+	"github.com/gocarina/gocsv"
+	"github.com/tidwall/gjson"
 )
 
 var moduleToCsvFileMap = map[string]string{
@@ -61,8 +62,20 @@ type BulkClient struct {
 }
 
 func NewBulkClient(config utils.Storage, bulkDir string, logger log.Logger) (*BulkClient, error) {
-	if config.Ip == "" || config.User == "" || config.Password == "" || config.Version == "" {
-		return nil, errors.New("please check config file ,Some parameters are null")
+	if config.Ip == "" || config.User == "" || config.Version == "" {
+		return nil, errors.New("please check config file, Some parameters are null")
+	}
+	if config.PasswordFile != "" {
+		content, err := os.ReadFile(config.PasswordFile)
+
+		if err != nil {
+			return nil, fmt.Errorf("password file '%s' could not be read", config.PasswordFile)
+		}
+
+		config.Password = string(content)
+	}
+	if config.Password == "" {
+		return nil, errors.New("client password was not set")
 	}
 	baseUrl := "https://" + config.Ip + "/api/rest/"
 	var httpClient *http.Client

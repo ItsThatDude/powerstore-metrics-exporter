@@ -20,9 +20,11 @@ import (
 	"bytes"
 	"crypto/tls"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"powerstore-metrics-exporter/utils"
 	"time"
 
@@ -45,8 +47,20 @@ type Client struct {
 
 func NewClient(config utils.Storage, logger log.Logger) (*Client, error) {
 	var limit int
-	if config.Ip == "" || config.User == "" || config.Password == "" || config.Version == "" {
-		return nil, errors.New("please check config file ,Some parameters are null")
+	if config.Ip == "" || config.User == "" || config.Version == "" {
+		return nil, errors.New("please check config file, Some parameters are null")
+	}
+	if config.PasswordFile != "" {
+		content, err := os.ReadFile(config.PasswordFile)
+
+		if err != nil {
+			return nil, fmt.Errorf("password file '%s' could not be read", config.PasswordFile)
+		}
+
+		config.Password = string(content)
+	}
+	if config.Password == "" {
+		return nil, errors.New("client password was not set")
 	}
 	if config.Limit == 0 {
 		limit = 5000
